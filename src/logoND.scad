@@ -78,20 +78,65 @@ module arc_bottom_text(text_str, start_angle, txt_radius, txt_size, txt_spacing,
     if (txt_rotate) {
         for(i = [0:len(chars)-1]) {
             char_angle_pos = start_angle + i * char_angle - (len(chars)-1) * char_angle / 2;
-        rotate([0, 0, char_angle_pos])
-        translate([0, txt_radius, 0])
-        rotate([180, 0, 0])  // Дополнительный поворот на 180° по X
-        mirror([1,0,0])
-        text(chars[i], size=txt_size, font=longTxtFont, 
-            halign="center", valign="center", $fn=50);
+            rotate([0, 0, char_angle_pos])
+            translate([0, txt_radius, 0])
+            rotate([180, 0, 0])  // Дополнительный поворот на 180° по X
+            mirror([1,0,0])
+            text(chars[i], size=txt_size, font=longTxtFont, 
+                 halign="center", valign="center", $fn=50);
         }
      } else { 
         for(i = [0:len(chars)-1]) {
             char_angle_pos = start_angle + i * char_angle - (len(chars)-1) * char_angle / 2;
-        rotate([0, 0, -char_angle_pos + start_angle])
-        translate([0, txt_radius, 0])
-        text(chars[i], size=txt_size, font=longTxtFont, 
-            halign="center", valign="center", $fn=50);
+            rotate([0, 0, -char_angle_pos + start_angle])
+            translate([0, txt_radius, 0])
+            text(chars[i], size=txt_size, font=longTxtFont, 
+                 halign="center", valign="center", $fn=50);
+        }
+    }
+}
+
+// --- Текст по дуге ОВАЛА ---
+// w_oval - ширина овала (горизонтальная ось)
+// k_oval - коэффициент сжатия (вертикальная ось = w_oval * k_oval)
+module arc_oval_text(text_str, start_angle, w_oval, k_oval, txt_size, txt_spacing, txt_rotate) {
+    chars = [for(i=[0:len(text_str)-1]) text_str[i]];
+    
+    a = w_oval / 2;
+    b = (w_oval * k_oval) / 2;
+    
+    r_approx = (a + b) / 2; 
+    char_angle_step = (txt_spacing / r_approx) * (180 / PI);
+    total_angle = char_angle_step * (len(chars) - 1);
+    
+    for(i = [0:len(chars)-1]) {
+        if (txt_rotate) {
+            // НИЖНИЙ ТЕКСТ: инвертируем индекс (i), чтобы строка читалась слева направо
+            angle = start_angle - (total_angle / 2) + (i * char_angle_step);
+            
+            x = a * cos(angle);
+            y = b * sin(angle);
+            
+            // Угол наклона перпендикуляра к овалу
+            normal_angle = atan2(a * sin(angle), b * cos(angle));
+            
+            translate([x, y, 0])
+                rotate([0, 0, normal_angle + 90]) 
+                    text(chars[i], size=txt_size, font=longTxtFont, halign="center", valign="center", $fn=50);
+                    
+        } else {
+            // ВЕРХНИЙ ТЕКСТ: инвертируем индекс (i), чтобы строка читалась слева направо
+            angle = start_angle + (total_angle / 2) - (i * char_angle_step);
+            
+            x = a * cos(angle);
+            y = b * sin(angle);
+            
+            // Угол наклона перпендикуляра к овалу
+            normal_angle = atan2(a * sin(angle), b * cos(angle));
+            
+            translate([x, y, 0])
+                rotate([0, 0, normal_angle - 90]) 
+                    text(chars[i], size=txt_size, font=longTxtFont, halign="center", valign="center", $fn=50);
         }
     }
 }
@@ -136,15 +181,14 @@ module build_logo (logoForm, thickness_line) {
         // 5. Текст
         txt_short_form();
         
-        
-        
+        // 6. Полная форма      
         if (logoForm) {
-            translate([0, txtUpperOffset, 0])
-            arc_bottom_text("NEVA DIVERS", 0, txtUpperRadius, txtUpperSize, txtUpperSpacing, false);
-            
-            translate([0, txtLowerOffset, 0])
-            arc_bottom_text("ADVANCED TRAINING FACILITY", 180, txtLowerRadius, txtLowerSize, txtLowerSpacing, true);
-            
+            // Верхний текст (направление вверх, центр на 90 градусах)
+            arc_oval_text("NEVA DIVERS", 90, 86, 0.65, txtUpperSize, txtUpperSpacing, false);
+    
+            // Нижний текст (перевернутый, центр на -90 градусах)
+            arc_oval_text("ADVANCED TRAINING FACILITY", -90, 85, 0.69, txtLowerSize, txtLowerSpacing, true);
+
             // 6. Точки
             translate([-40, 8])circle (2.6);
             translate([40, 8])circle (2.6);
