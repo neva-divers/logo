@@ -1,6 +1,6 @@
 // OpenSCAD model
 // Логотип дайв клуба Neva Divers
-// Version 3.0.0
+// Version 3.0.1
 // Author: msp
 // Date: 2026-05-26
 // ---------------------------------------------
@@ -99,7 +99,7 @@ module arc_bottom_text(text_str, start_angle, txt_radius, txt_size, txt_spacing,
 // --- Текст по дуге ОВАЛА ---
 // w_oval - ширина овала (горизонтальная ось)
 // k_oval - коэффициент сжатия (вертикальная ось = w_oval * k_oval)
-module arc_oval_text(text_str, start_angle, w_oval, k_oval, txt_size, txt_spacing, txt_rotate) {
+module arc_oval_text1(text_str, start_angle, w_oval, k_oval, txt_size, txt_spacing, txt_rotate) {
     chars = [for(i=[0:len(text_str)-1]) text_str[i]];
     
     a = w_oval / 2;
@@ -140,6 +140,55 @@ module arc_oval_text(text_str, start_angle, w_oval, k_oval, txt_size, txt_spacin
         }
     }
 }
+// --- Текст по дуге ОВАЛА с точным шагом ---
+module arc_oval_text(text_str, start_angle, w_oval, k_oval, txt_size, txt_spacing, txt_rotate) {
+    chars = [for(i=[0:len(text_str)-1]) text_str[i]];
+    num_chars = len(chars);
+    
+    a = w_oval / 2;
+    b = (w_oval * k_oval) / 2;
+    
+    // Точное приближение Рамануджана для периметра эллипса
+    h = pow(a - b, 2) / pow(a + b, 2);
+    perimeter = PI * (a + b) * (1 + (3 * h) / (10 + sqrt(4 - 3 * h)));
+    
+    // Вычисляем средний радиус эллипса на основе его реального периметра
+    r_exact = perimeter / (2 * PI);
+    
+    // Переводим шаг из миллиметров в точный угловой градус
+    char_angle_step = (txt_spacing / r_exact) * (180 / PI);
+    total_angle = char_angle_step * (num_chars - 1);
+    
+    for(i = [0:num_chars-1]) {
+        if (txt_rotate) {
+            // НИЖНИЙ ТЕКСТ (Ваш рабочий шаг)
+            angle = start_angle - (total_angle / 2) + (i * char_angle_step);
+            
+            x = a * cos(angle);
+            y = b * sin(angle);
+            
+            normal_angle = atan2(a * sin(angle), b * cos(angle));
+            
+            translate([x, y, 0])
+                rotate([0, 0, normal_angle + 90]) 
+                    text(chars[i], size=txt_size, font=longTxtFont, halign="center", valign="center", $fn=50);
+                    
+        } else {
+            // ВЕРХНИЙ ТЕКСТ (Ваш рабочий шаг)
+            angle = start_angle + (total_angle / 2) - (i * char_angle_step);
+            
+            x = a * cos(angle);
+            y = b * sin(angle);
+            
+            normal_angle = atan2(a * sin(angle), b * cos(angle));
+            
+            translate([x, y, 0])
+                rotate([0, 0, normal_angle - 90]) 
+                    text(chars[i], size=txt_size, font=longTxtFont, halign="center", valign="center", $fn=50);
+        }
+    }
+}
+
 
 
 // --- СБОРКА  ---
