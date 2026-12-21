@@ -1,6 +1,6 @@
 // OpenSCAD model
 // Логотип дайв клуба Neva Divers
-// Version 3.0.1
+// Version 3.1.0
 // Author: msp
 // Date: 2026-05-26
 // ---------------------------------------------
@@ -55,10 +55,10 @@ module wave(thickness_line) {
 // Маска, которая закрывает всё пространство НИЖЕ линии волны
 module wave_bottom_mask() {
     translate([-25, -12, 0])
-    for (i = [-20 : step : length]) {
-        translate([i, amplitude * sin(i * 8) - 25, 0])
-            square([step * 1.5, 50], center=true);
-    }
+    polygon(concat(
+        [for (i = [-20 : step : length]) [i, amplitude * sin(i * 8)]],
+        [[length, -80], [-20, -80]]
+    ));
 }
 
 // --- КОРОТКАЯ ФОРМА (ND) ---
