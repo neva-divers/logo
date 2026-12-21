@@ -1,6 +1,6 @@
 // OpenSCAD model
 // Логотип дайв клуба Neva Divers
-// Version 3.1.0
+// Version 3.1.1
 // Author: msp
 // Date: 2026-05-26
 // ---------------------------------------------
@@ -239,8 +239,8 @@ module build_logo (logoForm, thickness_line) {
             arc_oval_text("ADVANCED TRAINING FACILITY", -90, 85, 0.69, txtLowerSize, txtLowerSpacing, true);
 
             // 6. Точки
-            translate([-40, 8])circle (2.6);
-            translate([40, 8])circle (2.6);
+            translate([-40, 8])circle (2.6, $fn = 100);
+            translate([40, 8])circle (2.6, $fn = 100);
             
             // 7. Внешняя рамка
             oval_ring(108, thickness_line*2, 0.7);
