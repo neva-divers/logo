@@ -1,6 +1,6 @@
 // OpenSCAD model
 // Логотип дайв клуба Neva Divers
-// Version 3.1.1
+// Version 3.1.2
 // Author: msp
 // Date: 2026-05-26
 // ---------------------------------------------
@@ -11,7 +11,7 @@
 logoForm        = true; // форма логотипа: true - полная, false - малая
 thickness_line  = 2;          //локальная переменная чтоб не ломать  модель, значение должно передаваться глобально  
 
-shortTxtFont    = "Noto Serif:style=Bold";
+shortTxtFont    = "Noto Sans:style=Bold";
 longTxtFont     = "Noto Sans:style=ExtraCondensed Bold";
 
 txtUpperSpacing = 6;            // растояние между буквами
@@ -63,10 +63,10 @@ module wave_bottom_mask() {
 
 // --- КОРОТКАЯ ФОРМА (ND) ---
 module txt_short_form () {
-    translate([-4.5, 0, 0])
-        text("N", font = shortTxtFont, size = 14, halign = "center", valign = "center");
-    translate([4.5, 0, 0])
-        text("D", font = shortTxtFont, size = 14, halign = "center", valign = "center");
+    translate([-4.6, 1, 0])
+        text("N", font = shortTxtFont, size = 16, halign = "center", valign = "center");
+    translate([4.6, 1, 0])
+        text("D", font = shortTxtFont, size = 16, halign = "center", valign = "center");
 }
 
 // --- Текст по дуге ---
