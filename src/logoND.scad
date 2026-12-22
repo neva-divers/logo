@@ -11,7 +11,7 @@
 logoForm        = true; // форма логотипа: true - полная, false - малая
 thickness_line  = 2;          //локальная переменная чтоб не ломать  модель, значение должно передаваться глобально  
 
-shortTxtFont    = "Noto Sans:style=Bold";
+shortTxtFont    = "Noto Serif:style=Bold";
 longTxtFont     = "Noto Sans:style=ExtraCondensed Bold";
 
 txtUpperSpacing = 6;            // растояние между буквами

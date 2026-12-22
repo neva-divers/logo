@@ -1,7 +1,7 @@
 // OpenSCAD model
 // Клубная ажурная звезда Neva-Divers на новогоднюю елку
 // Lattice Christmas tree star with the logo inside
-// version 2.2.3
+// version 2.2.4
 // Author: msp
 // Date: 2026-12-21
 // =============================================
@@ -17,25 +17,26 @@ star_points      = 5;
 
 hub_w            = 116;     // ширина центральной площадки под логотип
 hub_k            = 0.72;    // сжатие площадки
-hub_t            = 8;       // толщина площадки, мм
+hub_t            = 7.6;       // толщина площадки, мм
 
-yarn_d           = 6.4;     // диаметр прутка решётки, мм
+yarn_d           = 7.6;     // диаметр прутка решётки, мм
 spine_d          = 7.6;     // диаметр центрального ребра луча
-border_d         = 7.2;     // диаметр внешнего контура
+border_d         = 7.6;     // диаметр внешнего контура
 lattice_steps    = 5;       // число ячеек вдоль луча
 inset_ratio      = 0.74;    // внутренний контур / внешний
-tip_d            = 9.0;     // скругление концов лучей
+tip_d            = 7.6;     // скругление концов лучей
 
-logo_thickness   = 0.45;    // высота рельефа логотипа
+logo_thickness   = 0.41;    // высота рельефа логотипа
 logo_line        = 2.0;     // толщина линий логотипа
 
 cone_h           = 54;      // высота конуса, мм
-cone_r_bottom    = 15;      // внутренний радиус снизу: посадка на макушку
-cone_r_top       = 8;       // внутренний радиус сверху
+cone_r_bottom    = 7;      // внутренний радиус снизу: посадка на макушку
+cone_r_top       = 7;       // внутренний радиус сверху
 cone_wall        = 2.6;     // толщина стенки конуса
 
 tenon_w          = 12;      // ширина шипа звезды
 tenon_h          = 22;      // длина шипа вниз от впадины
+tenon_t          = spine_d; // высота шипа = диаметр центрального ребра
 cone_drop        = 12;      // опустить конус ниже нижних прутьев решётки
 mortise_floor    = 3;       // стенка под пазом, мм
 joint_clearance  = 0.30;    // зазор шип-паз под печать и клей
@@ -45,7 +46,7 @@ assembled        = false;   // true = сборка, false = обе детали 
 preview_mode     = false;   // true = быстрый рендер
 
 
-function qfn() = preview_mode ? 8 : 14;
+function qfn() = preview_mode ? 8 : 50;
 
 function star_vertex(i, outer_r, inner_r) =
     let (
@@ -141,12 +142,12 @@ module star_tenon(clearance = 0) {
         translate([
             -(tenon_w / 2 + clearance),
             -inner_r - tenon_h - extra_h,
-            -clearance
+            (hub_t - tenon_t) / 2 - clearance
         ])
             cube([
                 tenon_w + 2 * clearance,
                 tenon_h + extra_h + 10,
-                hub_t + 2 * clearance
+                tenon_t + 2 * clearance
             ]);
 }
 
@@ -172,7 +173,7 @@ module fastener() {
     solid_top = mortise_depth + mortise_floor;
     hollow_h = cone_h - solid_top;
     hollow_r_top = cone_r_bottom + (cone_r_top - cone_r_bottom) * hollow_h / cone_h;
-
+  
     color("red")
         difference() {
             cylinder(
@@ -181,7 +182,11 @@ module fastener() {
                 r2 = cone_r_top + cone_wall,
                 $fn = 50
             );
-
+            
+           translate([0,25,10]) 
+                rotate([90,0,0])
+                    cylinder( h = 50, r = 2.5,$fn = 30);
+            
             translate([0, 0, -0.1])
                 cylinder(
                     h = hollow_h + 0.1,
