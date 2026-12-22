@@ -1,7 +1,7 @@
 // OpenSCAD model
 // Клубная ажурная звезда Neva-Divers на новогоднюю елку
 // Lattice Christmas tree star with the logo inside
-// version 2.0.0
+// version 2.2.3
 // Author: msp
 // Date: 2026-12-21
 // =============================================
@@ -30,11 +30,18 @@ logo_thickness   = 0.45;    // высота рельефа логотипа
 logo_line        = 2.0;     // толщина линий логотипа
 
 cone_h           = 54;      // высота конуса, мм
-cone_r_bottom    = 18;      // внутренний радиус снизу: посадка на макушку
+cone_r_bottom    = 15;      // внутренний радиус снизу: посадка на макушку
 cone_r_top       = 8;       // внутренний радиус сверху
 cone_wall        = 2.6;     // толщина стенки конуса
-neck_h           = 10;      // перемычка от звезды к конусу
 
+tenon_w          = 12;      // ширина шипа звезды
+tenon_h          = 22;      // длина шипа вниз от впадины
+cone_drop        = 12;      // опустить конус ниже нижних прутьев решётки
+mortise_floor    = 3;       // стенка под пазом, мм
+joint_clearance  = 0.30;    // зазор шип-паз под печать и клей
+joint_glue_gap   = 0.40;    // запас глубины паза под клей
+
+assembled        = false;   // true = сборка, false = обе детали для печати
 preview_mode     = false;   // true = быстрый рендер
 
 
@@ -119,7 +126,28 @@ module lattice_star() {
         // центральная площадка под логотип
         linear_extrude(hub_t, convexity = 3)
             ellipse_2d(hub_w, hub_k);
+
+        star_tenon();
     }
+}
+
+
+// шип звезды; clearance > 0 даёт увеличенный контур для паза
+module star_tenon(clearance = 0) {
+    inner_r = star_outer_r * star_inner_ratio;
+    extra_h = (clearance > 0) ? joint_glue_gap : 0;
+
+    color("red")
+        translate([
+            -(tenon_w / 2 + clearance),
+            -inner_r - tenon_h - extra_h,
+            -clearance
+        ])
+            cube([
+                tenon_w + 2 * clearance,
+                tenon_h + extra_h + 10,
+                hub_t + 2 * clearance
+            ]);
 }
 
 
@@ -140,6 +168,11 @@ module star() {
 
 
 module fastener() {
+    mortise_depth = tenon_h - cone_drop + joint_glue_gap;
+    solid_top = mortise_depth + mortise_floor;
+    hollow_h = cone_h - solid_top;
+    hollow_r_top = cone_r_bottom + (cone_r_top - cone_r_bottom) * hollow_h / cone_h;
+
     color("red")
         difference() {
             cylinder(
@@ -148,11 +181,12 @@ module fastener() {
                 r2 = cone_r_top + cone_wall,
                 $fn = 50
             );
+
             translate([0, 0, -0.1])
                 cylinder(
-                    h = cone_h - cone_wall,
+                    h = hollow_h + 0.1,
                     r1 = cone_r_bottom,
-                    r2 = cone_r_top,
+                    r2 = hollow_r_top,
                     $fn = 50
                 );
         }
@@ -160,25 +194,40 @@ module fastener() {
 
 
 module body_tree_star() {
-    inner_r = star_outer_r * star_inner_ratio;
-    cone_y = -hub_t / 2;
-    cone_top_z = -inner_r - 2;                 // конус под нижней впадиной, лучи по бокам
-
     union() {
         scale(logo_scale) {
             rotate([90, 0, 0])
                 star();
-
-            translate([0, cone_y, cone_top_z - cone_h])
-                fastener();
-
-            // перемычка между нижними лучами и конусом
-            color("red")
-                translate([0, cone_y, cone_top_z])
-                    cylinder(h = neck_h, r1 = cone_r_top + cone_wall, r2 = 8, center = false, $fn = 30);
         }
     }
 }
 
 
-body_tree_star();
+module build_fasteners() {
+    inner_r = star_outer_r * star_inner_ratio;
+    cone_y = -hub_t / 2;
+    cone_top_z = -inner_r - cone_drop;         // верх конуса ниже нижней впадины
+
+    difference() {
+        translate([0, cone_y, cone_top_z - cone_h])
+            fastener();
+
+        // паз по форме шипа звезды, с зазором под печать и клей
+        scale(logo_scale)
+            rotate([90, 0, 0])
+                star_tenon(joint_clearance);
+    }
+}
+
+
+if (assembled) {
+    body_tree_star();
+    build_fasteners();
+} else {
+    // звезда плашмя, конус стоймя рядом
+    inner_r = star_outer_r * star_inner_ratio;
+
+    star();
+    translate([star_outer_r + 50, hub_t / 2, inner_r + cone_drop + cone_h])
+        build_fasteners();
+}
