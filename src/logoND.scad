@@ -1,18 +1,23 @@
 // OpenSCAD model
 // Логотип дайв клуба Neva Divers
-// Version 3.1.2
+// Version 3.2.0
 // Author: msp
-// Date: 2026-05-26
+// Date: 2026-12-23
 // ---------------------------------------------
 
 
 // === ПАРАМЕТРЫ ===
 
-logoForm        = true; // форма логотипа: true - полная, false - малая
-thickness_line  = 2;          //локальная переменная чтоб не ломать  модель, значение должно передаваться глобально  
+logoForm        = true;         // форма логотипа: true - полная, false - малая
 
-shortTxtFont    = "Noto Serif:style=Bold";
-longTxtFont     = "Noto Sans:style=ExtraCondensed Bold";
+logoSimpleFont  = false;         // использовать простой шрифт для печати на 3D-принтере: true - простой, false - правильный
+
+thickness_line  = 2;            //локальная переменная чтоб не ломать  модель, значение должно передаваться глобально  
+
+
+shortTxtFont        = "Noto Serif:style=Bold";
+shortTxtFontSimple  = "Noto Sans:style=Bold";
+longTxtFont         = "Noto Sans:style=ExtraCondensed Bold";
 
 txtUpperSpacing = 6;            // растояние между буквами
 txtUpperSize    = 9;
@@ -29,7 +34,6 @@ txtLowerRadius  = 53;
 step            = 0.5;      
 length          = 70;    
 amplitude       = 2;   
-
 
 module ellipse(w, k=0.6) {
     scale([w/2, w*k/2]) circle(r=1, $fn = 100);
@@ -62,11 +66,11 @@ module wave_bottom_mask() {
 }
 
 // --- КОРОТКАЯ ФОРМА (ND) ---
-module txt_short_form () {
+module txt_short_form (font) {   
     translate([-4.6, 1, 0])
-        text("N", font = shortTxtFont, size = 16, halign = "center", valign = "center");
+        text("N", font = font, size = 16, halign = "center", valign = "center");
     translate([4.6, 1, 0])
-        text("D", font = shortTxtFont, size = 16, halign = "center", valign = "center");
+        text("D", font = font, size = 16, halign = "center", valign = "center");
 }
 
 // --- Текст по дуге ---
@@ -192,7 +196,9 @@ module arc_oval_text(text_str, start_angle, w_oval, k_oval, txt_size, txt_spacin
 
 
 // --- СБОРКА  ---
-module build_logo (logoForm, thickness_line) {
+module build_logo (logoForm, thickness_line, logoSimpleFont) {
+    shortFont = logoSimpleFont ? shortTxtFontSimple : shortTxtFont;
+    
     union() {
         
         // 1. Внутренняя рамка
@@ -228,7 +234,7 @@ module build_logo (logoForm, thickness_line) {
         }
                
         // 5. Текст
-        txt_short_form();
+        txt_short_form(shortFont);
         
         // 6. Полная форма      
         if (logoForm) {
@@ -249,4 +255,4 @@ module build_logo (logoForm, thickness_line) {
 }
 
 // Рендер
-build_logo(logoForm, thickness_line);
+build_logo(logoForm, thickness_line, logoSimpleFont);
