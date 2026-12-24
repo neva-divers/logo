@@ -8,11 +8,11 @@
 
 // === ПАРАМЕТРЫ ===
 
-logoForm        = true;         // форма логотипа: true - полная, false - малая
+logoFullForm        = true;         // форма логотипа: true - полная, false - малая
 
-logoSimpleFont  = false;         // использовать простой шрифт для печати на 3D-принтере: true - простой, false - правильный
+logoSimpleFont      = false;         // использовать простой шрифт для печати на 3D-принтере: true - простой, false - правильный
 
-thickness_line  = 2;            //локальная переменная чтоб не ломать  модель, значение должно передаваться глобально  
+thickness_line      = 2.0;            //локальная переменная чтоб не ломать  модель, значение должно передаваться глобально  
 
 
 shortTxtFont        = "Noto Serif:style=Bold";
@@ -196,7 +196,7 @@ module arc_oval_text(text_str, start_angle, w_oval, k_oval, txt_size, txt_spacin
 
 
 // --- СБОРКА  ---
-module build_logo (logoForm, thickness_line, logoSimpleFont) {
+module build_logo (logoFullForm, thickness_line, logoSimpleFont) {
     shortFont = logoSimpleFont ? shortTxtFontSimple : shortTxtFont;
     
     union() {
@@ -237,7 +237,7 @@ module build_logo (logoForm, thickness_line, logoSimpleFont) {
         txt_short_form(shortFont);
         
         // 6. Полная форма      
-        if (logoForm) {
+        if (logoFullForm) {
             // Верхний текст (направление вверх, центр на 90 градусах)
             arc_oval_text("NEVA DIVERS", 90, 86, 0.65, txtUpperSize, txtUpperSpacing, false);
     
@@ -255,4 +255,4 @@ module build_logo (logoForm, thickness_line, logoSimpleFont) {
 }
 
 // Рендер
-build_logo(logoForm, thickness_line, logoSimpleFont);
+build_logo(logoFullForm, thickness_line, logoSimpleFont);
